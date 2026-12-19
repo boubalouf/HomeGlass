@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- Fond profond du logo : nuit bleutée avec une lueur chaude en haut à gauche. -->
+    <gradient
+        android:type="radial"
+        android:centerX="0.34"
+        android:centerY="0.26"
+        android:gradientRadius="0.92"
+        android:startColor="#FF243247"
+        android:centerColor="#FF0C121C"
+        android:endColor="#FF05070A" />
+</shape>

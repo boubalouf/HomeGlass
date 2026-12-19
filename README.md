@@ -45,6 +45,12 @@ Assistant « **HomeGlass Server** » (Python, FastAPI) vit dans un dépôt sépa
   plein écran dans l'application, avec la session conservée d'une ouverture à l'autre. Le
   même accès est disponible depuis le lecteur vinyle et les Réglages. Aucun Client ID ni
   API Spotify : tout se passe dans la page web.
+- **Logo liquid glass** : un galet de verre translucide animé (reflets, caustiques et maison
+  givrée) dans l'écran de bienvenue et les Réglages, avec une icône adaptative assortie
+  pour le lanceur Android.
+- **Gestes fluides** : glisse horizontalement entre les onglets, sur une lumière pour régler
+  la luminosité, sur une tuile média pour passer à la piste suivante ou précédente, et
+  vers le bas sur le lecteur vinyle pour le fermer.
 - **Rallume l'écran au passage d'une personne** : capteur de proximité (seuil, anti-rebond
   et journal dans les Réglages). Le réveil par caméra frontale est amorcé mais pas encore
   actif — voir les limites connues dans [Spécificité.md](Spécificité.md).

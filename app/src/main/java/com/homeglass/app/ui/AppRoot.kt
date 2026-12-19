@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,6 +26,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -286,6 +289,21 @@ private fun MainShell(
 
     val selectedTab = tabs.firstOrNull { it.id == selectedTabId } ?: tabs.firstOrNull()
 
+    // Navigation par glissement horizontal entre les onglets, synchronisée avec la barre
+    // du bas. Le pager garde l'onglet voisin prêt pour un passage fluide.
+    val pagerState = rememberPagerState(pageCount = { tabs.size })
+    LaunchedEffect(selectedTab?.id, tabs.size) {
+        val target = tabs.indexOfFirst { it.id == selectedTab?.id }
+        if (target >= 0 && pagerState.currentPage != target) {
+            pagerState.animateScrollToPage(target)
+        }
+    }
+    LaunchedEffect(pagerState, tabs) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            tabs.getOrNull(page)?.let { tab -> selectedTabId = tab.id }
+        }
+    }
+
     val openInfo: (TileUiModel) -> Unit = { tile ->
         val entityId = tile.entityId
         if (entityId != null) {
@@ -419,27 +437,9 @@ private fun MainShell(
                 Box(Modifier.fillMaxSize().glassHazeSource()) {
                     GlassBackground()
 
-                    when (selectedTab?.type) {
-                        TabType.Rooms -> RoomsScreen(
-                            rooms = rooms,
-                            onTileTap = onTileTap,
-                            onTileLongPress = onTileLongPress,
-                            onTileLevelChange = onTileLevelChange,
-                            onSceneTap = onSceneTap,
-                        )
-
-                        TabType.Settings -> SettingsScreen(
-                            session = session,
-                            status = status,
-                            commands = commands,
-                            onDisconnect = controller::disconnect,
-                            onReconnect = controller::retryConnection,
-                            onClearCommands = onClearCommands,
-                            onCustomize = onCustomize,
-                            onOpenSpotify = onOpenSpotify,
-                        )
-
-                        else -> HomeScreen(
+                    if (tabs.isEmpty()) {
+                        // Chargement / erreur du layout : pas encore d'onglets à faire glisser.
+                        HomeScreen(
                             home = home,
                             state = layoutState,
                             onRetry = controller::refreshLayout,
@@ -449,6 +449,44 @@ private fun MainShell(
                             onSceneTap = onSceneTap,
                             onCustomize = onCustomize,
                         )
+                    } else {
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxSize(),
+                            beyondViewportPageCount = 1,
+                        ) { page ->
+                            when (tabs.getOrNull(page)?.type) {
+                                TabType.Rooms -> RoomsScreen(
+                                    rooms = rooms,
+                                    onTileTap = onTileTap,
+                                    onTileLongPress = onTileLongPress,
+                                    onTileLevelChange = onTileLevelChange,
+                                    onSceneTap = onSceneTap,
+                                )
+
+                                TabType.Settings -> SettingsScreen(
+                                    session = session,
+                                    status = status,
+                                    commands = commands,
+                                    onDisconnect = controller::disconnect,
+                                    onReconnect = controller::retryConnection,
+                                    onClearCommands = onClearCommands,
+                                    onCustomize = onCustomize,
+                                    onOpenSpotify = onOpenSpotify,
+                                )
+
+                                TabType.Home, null -> HomeScreen(
+                                    home = home,
+                                    state = layoutState,
+                                    onRetry = controller::refreshLayout,
+                                    onTileTap = onTileTap,
+                                    onTileLongPress = onTileLongPress,
+                                    onTileLevelChange = onTileLevelChange,
+                                    onSceneTap = onSceneTap,
+                                    onCustomize = onCustomize,
+                                )
+                            }
+                        }
                     }
                 }
 

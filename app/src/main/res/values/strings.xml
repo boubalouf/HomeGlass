@@ -2,6 +2,11 @@
 <resources>
 
     <string name="app_name">HomeGlass</string>
+    <string name="logo_description">Logo HomeGlass</string>
+    <string name="settings_brand">HomeGlass · v%1$s</string>
+    <string name="swipe_next_track">Glisser vers la gauche : piste suivante</string>
+    <string name="swipe_previous_track">Glisser vers la droite : piste précédente</string>
+    <string name="player_swipe_down">Glisser vers le bas pour fermer le lecteur</string>
 
     <!-- États d\'entité -->
     <string name="entity_state_on">Allumé</string>

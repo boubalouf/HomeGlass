@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.homeglass.app.BuildConfig
 import com.homeglass.app.R
 import com.homeglass.app.data.presence.PresenceService
 import com.homeglass.app.data.presence.PresenceStore
@@ -58,6 +59,7 @@ import com.homeglass.app.domain.presence.PresenceTuning
 import com.homeglass.app.domain.ha.CommandLogEntry
 import com.homeglass.app.domain.ha.ConnectionStatus
 import com.homeglass.app.domain.ha.HaSession
+import com.homeglass.app.ui.components.HomeGlassLogo
 import com.homeglass.app.ui.home.GlassPillButton
 import com.homeglass.app.ui.theme.GlassTheme
 import java.util.Date
@@ -92,7 +94,24 @@ fun SettingsScreen(
             .padding(horizontal = dimens.screenPadding)
             .padding(top = 24.dp, bottom = 140.dp),
     ) {
-        Text(stringResource(R.string.settings_title), style = typography.largeTitle, color = colors.screenTextPrimary)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            HomeGlassLogo(logoSize = 60.dp)
+            Column {
+                Text(
+                    text = stringResource(R.string.settings_title),
+                    style = typography.largeTitle,
+                    color = colors.screenTextPrimary,
+                )
+                Text(
+                    text = stringResource(R.string.settings_brand, BuildConfig.VERSION_NAME),
+                    style = typography.caption,
+                    color = colors.screenTextSecondary,
+                )
+            }
+        }
 
         Spacer(Modifier.height(24.dp))
         SettingRow(

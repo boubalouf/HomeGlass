@@ -1,9 +1,12 @@
 package com.homeglass.app.ui.tiles
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
@@ -27,18 +30,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -47,7 +56,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.homeglass.app.R
+import com.homeglass.app.core.haptics.rememberGlassHaptics
 import com.homeglass.app.ui.theme.GlassTheme
+import kotlin.math.abs
+
+/** Sens du balayage horizontal sur une tuile média. */
+private enum class TrackSwipe { Previous, Next }
 
 /**
  * Tuile d'enceinte : pochette de la piste en cours à la place de l'icône, nom de l'appareil
@@ -102,17 +116,144 @@ fun MediaTile(
     val unavailableLabel = stringResource(R.string.state_unavailable)
     val typography = GlassTheme.typography
 
+    // Balayage horizontal : vers la gauche = piste suivante, vers la droite = précédente.
+    // Le contenu suit le doigt avec une légère résistance, puis revient par ressort.
+    val controls = LocalMediaControls.current
+    val entityId = model.entityId
+    val canSwipe = model.isAvailable && !entityId.isNullOrBlank() && controls != null
+    val haptics = rememberGlassHaptics()
+    val density = LocalDensity.current
+    val thresholdPx = with(density) { 64.dp.toPx() }
+    val maxDragPx = with(density) { 132.dp.toPx() }
+    val previousLabel = stringResource(R.string.swipe_previous_track)
+    val nextLabel = stringResource(R.string.swipe_next_track)
+    var dragOffset by remember(model.id) { mutableFloatStateOf(0f) }
+    var settling by remember(model.id) { mutableStateOf(false) }
+    var armed by remember(model.id) { mutableStateOf<TrackSwipe?>(null) }
+    val shownOffset by animateFloatAsState(
+        targetValue = dragOffset,
+        animationSpec = if (settling) motion.press() else snap(),
+        label = "mediaTileSwipeOffset",
+    )
+
+    val swipeModifier = if (canSwipe) {
+        Modifier.pointerInput(model.id, entityId, canSwipe) {
+            detectHorizontalDragGestures(
+                onDragStart = {
+                    settling = false
+                    armed = null
+                },
+                onDragCancel = {
+                    settling = true
+                    dragOffset = 0f
+                    armed = null
+                },
+                onDragEnd = {
+                    val action = armed
+                    armed = null
+                    if (action != null && entityId != null) {
+                        when (action) {
+                            TrackSwipe.Next -> controls?.next(entityId)
+                            TrackSwipe.Previous -> controls?.previous(entityId)
+                        }
+                    }
+                    settling = true
+                    dragOffset = 0f
+                },
+            ) { change, dragAmount ->
+                change.consume()
+                // Résistance au-delà du seuil pour garder un geste souple.
+                val raw = dragOffset + dragAmount
+                val resisted = when {
+                    raw > maxDragPx -> maxDragPx + (raw - maxDragPx) * 0.25f
+                    raw < -maxDragPx -> -maxDragPx + (raw + maxDragPx) * 0.25f
+                    else -> raw
+                }
+                dragOffset = resisted
+                val nextArmed = when {
+                    resisted <= -thresholdPx -> TrackSwipe.Next
+                    resisted >= thresholdPx -> TrackSwipe.Previous
+                    else -> null
+                }
+                if (nextArmed != null && nextArmed != armed) haptics.confirm()
+                armed = nextArmed
+            }
+        }
+    } else {
+        Modifier
+    }
+
     TileShell(
         active = model.isActive && model.isAvailable,
         available = model.isAvailable,
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = modifier.semantics(mergeDescendants = true) {
-            contentDescription = description
-            if (!model.isAvailable) stateDescription = unavailableLabel
+        modifier = modifier
+            .then(swipeModifier)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                if (!model.isAvailable) stateDescription = unavailableLabel
+                if (canSwipe && entityId != null) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(previousLabel) {
+                            controls?.previous(entityId)
+                            true
+                        },
+                        CustomAccessibilityAction(nextLabel) {
+                            controls?.next(entityId)
+                            true
+                        },
+                    )
+                }
+            },
+        overlay = {
+            if (shownOffset != 0f) {
+                val next = shownOffset < 0f
+                val progress = (abs(shownOffset) / thresholdPx).coerceIn(0f, 1f)
+                val actionColor = if (next) colors.accent else colors.categoryCover
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.horizontalGradient(
+                                if (next) {
+                                    listOf(Color.Transparent, actionColor.copy(alpha = 0.34f * progress))
+                                } else {
+                                    listOf(actionColor.copy(alpha = 0.34f * progress), Color.Transparent)
+                                },
+                            ),
+                        ),
+                )
+                Box(
+                    modifier = Modifier
+                        .align(if (next) Alignment.CenterEnd else Alignment.CenterStart)
+                        .padding(horizontal = 16.dp)
+                        .graphicsLayer {
+                            alpha = progress
+                            scaleX = 0.72f + 0.28f * progress
+                            scaleY = 0.72f + 0.28f * progress
+                        }
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(actionColor.copy(alpha = 0.95f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (next) Icons.Rounded.SkipNext else Icons.Rounded.SkipPrevious,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
         },
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(dimens.tilePadding)) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { translationX = shownOffset * 0.24f }
+                .padding(dimens.tilePadding),
+        ) {
             val density = LocalDensity.current
             val nameLine = with(density) { typography.tileName.lineHeight.toDp() }
             val statusLine = with(density) { typography.tileStatus.lineHeight.toDp() }

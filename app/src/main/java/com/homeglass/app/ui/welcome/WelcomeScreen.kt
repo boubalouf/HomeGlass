@@ -53,6 +53,7 @@ import com.homeglass.app.domain.ha.BaseUrlChooser
 import com.homeglass.app.domain.ha.HaInstance
 import com.homeglass.app.domain.ha.PairingProtocol
 import com.homeglass.app.domain.ha.PairingStart
+import com.homeglass.app.ui.components.HomeGlassLogo
 import com.homeglass.app.ui.home.GlassPillButton
 import com.homeglass.app.ui.theme.GlassTheme
 import kotlinx.coroutines.launch
@@ -147,13 +148,25 @@ fun WelcomeScreen(
             .padding(horizontal = dimens.screenPadding)
             .padding(top = 32.dp, bottom = 48.dp),
     ) {
-        Text(stringResource(R.string.welcome_title), style = typography.largeTitle, color = colors.screenTextPrimary)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.welcome_subtitle),
-            style = typography.tileStatus,
-            color = colors.screenTextSecondary,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            HomeGlassLogo(logoSize = 76.dp)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.welcome_title),
+                    style = typography.largeTitle,
+                    color = colors.screenTextPrimary,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.welcome_subtitle),
+                    style = typography.tileStatus,
+                    color = colors.screenTextSecondary,
+                )
+            }
+        }
 
         Spacer(Modifier.height(28.dp))
 

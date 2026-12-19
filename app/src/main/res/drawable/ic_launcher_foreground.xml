@@ -1,17 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Silhouette de maison, centrée dans la zone sûre de l\'icône adaptative. -->
-    <path
-        android:fillAlpha="0.92"
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,28.5 L79,49.9 C80,50.8 79.4,52.3 78,52.3 L74.5,52.3 L74.5,71.5 C74.5,73.7 72.7,75.5 70.5,75.5 L37.5,75.5 C35.3,75.5 33.5,73.7 33.5,71.5 L33.5,52.3 L30,52.3 C28.6,52.3 28,50.8 29,49.9 Z" />
+    <!-- Halo liquide autour du galet. -->
+    <path android:pathData="M54,54 m-40,0 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="67"
+                android:centerY="71"
+                android:gradientRadius="43">
+                <item android:color="#55FF9F0A" android:offset="0" />
+                <item android:color="#26FF7A00" android:offset="0.55" />
+                <item android:color="#00FF7A00" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <!-- Pastille de verre colorée. -->
+    <group>
+        <clip-path android:pathData="M40,22 H68 C80,22 86,28 86,40 V68 C86,80 80,86 68,86 H40 C28,86 22,80 22,68 V40 C22,28 28,22 40,22 Z" />
+
+        <!-- Corps de verre sombre et bleuté. -->
+        <path android:pathData="M22,22 H86 V86 H22 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="24"
+                    android:startY="22"
+                    android:endX="86"
+                    android:endY="86">
+                    <item android:color="#FF415570" android:offset="0" />
+                    <item android:color="#FF1B2A3D" android:offset="0.52" />
+                    <item android:color="#FF0A1018" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Nappe cyan en haut à gauche. -->
+        <path android:pathData="M40,38 m-21,0 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="40"
+                    android:centerY="38"
+                    android:gradientRadius="21">
+                    <item android:color="#A67FE7FF" android:offset="0" />
+                    <item android:color="#3D2E9BFF" android:offset="0.55" />
+                    <item android:color="#002E9BFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Nappe orange en bas à droite. -->
+        <path android:pathData="M72,74 m-29,0 a29,29 0 1,0 58,0 a29,29 0 1,0 -58,0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="72"
+                    android:centerY="74"
+                    android:gradientRadius="29">
+                    <item android:color="#D9FFB347" android:offset="0" />
+                    <item android:color="#66FF7A00" android:offset="0.52" />
+                    <item android:color="#00FF7A00" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Touche violette au centre gauche. -->
+        <path android:pathData="M42,64 m-16,0 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="42"
+                    android:centerY="64"
+                    android:gradientRadius="16">
+                    <item android:color="#3DB18CFF" android:offset="0" />
+                    <item android:color="#00B18CFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Vagues de liquide translucide. -->
+        <path
+            android:fillColor="#1FFFFFFF"
+            android:pathData="M22,66 C34,58 48,74 63,68 C73,64 80,66 86,62 L86,86 L22,86 Z" />
+        <path
+            android:fillColor="#12FFFFFF"
+            android:pathData="M22,75 C36,69 50,82 66,75 C75,71 81,74 86,71 L86,86 L22,86 Z" />
+
+        <!-- Reflet spéculaire en diagonale. -->
+        <path android:pathData="M30,86 L45,86 L67,22 L52,22 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="30"
+                    android:startY="86"
+                    android:endX="67"
+                    android:endY="22">
+                    <item android:color="#00FFFFFF" android:offset="0" />
+                    <item android:color="#26FFFFFF" android:offset="0.5" />
+                    <item android:color="#00FFFFFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Maison givrée. -->
+        <path android:pathData="M54,26.43 L81,49.57 C82.08,50.54 81.43,52.16 79.92,52.16 L76.14,52.16 L76.14,72.9 C76.14,75.28 74.2,77.22 71.82,77.22 L36.18,77.22 C33.8,77.22 31.86,75.28 31.86,72.9 L31.86,52.16 L28.08,52.16 C26.57,52.16 25.92,50.54 27,49.57 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="54"
+                    android:startY="26"
+                    android:endX="54"
+                    android:endY="78">
+                    <item android:color="#F7FFFFFF" android:offset="0" />
+                    <item android:color="#BAFFFFFF" android:offset="0.55" />
+                    <item android:color="#8CFFFFFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#47FFFFFF"
+            android:strokeWidth="0.8"
+            android:pathData="M54,26.43 L81,49.57 C82.08,50.54 81.43,52.16 79.92,52.16 L76.14,52.16 L76.14,72.9 C76.14,75.28 74.2,77.22 71.82,77.22 L36.18,77.22 C33.8,77.22 31.86,75.28 31.86,72.9 L31.86,52.16 L28.08,52.16 C26.57,52.16 25.92,50.54 27,49.57 Z" />
+
+        <!-- Lentille orange en verre. -->
+        <path android:pathData="M54,61.5 m-8.2,0 a8.2,8.2 0 1,0 16.4,0 a8.2,8.2 0 1,0 -16.4,0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="51.5"
+                    android:centerY="58.5"
+                    android:gradientRadius="13">
+                    <item android:color="#FFFFF4DC" android:offset="0" />
+                    <item android:color="#FFFFB340" android:offset="0.5" />
+                    <item android:color="#FFFF7A00" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:fillColor="#CCFFFFFF"
+            android:pathData="M51.2,58.4 m-1.9,0 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0" />
+    </group>
+
+    <!-- Arête du verre et reflets. -->
     <path
-        android:fillColor="#FF9500"
-        android:pathData="M54,60.5 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+        android:fillColor="#00000000"
+        android:strokeColor="#C7FFFFFF"
+        android:strokeWidth="1.4"
+        android:pathData="M40,22 H68 C80,22 86,28 86,40 V68 C86,80 80,86 68,86 H40 C28,86 22,80 22,68 V40 C22,28 28,22 40,22 Z" />
+    <path
+        android:fillColor="#73FFFFFF"
+        android:pathData="M30,43 C33,31 45,25 59,26 C47,29 39,35 35,46 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A6FFB340"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M31,72 C41,82 66,83 79,68" />
 </vector>

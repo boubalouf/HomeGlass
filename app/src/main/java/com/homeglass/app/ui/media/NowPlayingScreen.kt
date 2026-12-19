@@ -1,10 +1,13 @@
 package com.homeglass.app.ui.media
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +58,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -65,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.homeglass.app.R
+import com.homeglass.app.core.haptics.rememberGlassHaptics
 import com.homeglass.app.domain.ha.EntityState
 import com.homeglass.app.domain.ha.MediaInfo
 import com.homeglass.app.domain.ha.mediaInfo
@@ -126,10 +132,66 @@ fun NowPlayingScreen(
 
     val subtitle = mediaSubtitle(media)
 
+    // Glisser vers le bas ferme le lecteur, comme une feuille plein écran : le contenu
+    // suit le doigt, puis revient par ressort si le seuil n'est pas atteint.
+    val density = LocalDensity.current
+    val haptics = rememberGlassHaptics()
+    val dismissThreshold = with(density) { 96.dp.toPx() }
+    val dismissRange = with(density) { 520.dp.toPx() }
+    val swipeDownLabel = stringResource(R.string.player_swipe_down)
+    var dismissDrag by remember(state.entityId) { mutableFloatStateOf(0f) }
+    var dismissSettling by remember(state.entityId) { mutableStateOf(true) }
+    var dismissArmed by remember(state.entityId) { mutableStateOf(false) }
+    val shownDismiss by animateFloatAsState(
+        targetValue = dismissDrag,
+        animationSpec = if (dismissSettling) GlassTheme.motion.press() else snap(),
+        label = "playerDismissOffset",
+    )
+
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(PLAYER_BACKGROUND),
+            .background(PLAYER_BACKGROUND)
+            .pointerInput(state.entityId) {
+                detectVerticalDragGestures(
+                    onDragStart = {
+                        dismissSettling = false
+                        dismissArmed = false
+                    },
+                    onDragCancel = {
+                        dismissSettling = true
+                        dismissDrag = 0f
+                        dismissArmed = false
+                    },
+                    onDragEnd = {
+                        val dismiss = dismissArmed
+                        dismissArmed = false
+                        if (dismiss) {
+                            haptics.confirm()
+                            onDismiss()
+                        } else {
+                            dismissSettling = true
+                            dismissDrag = 0f
+                        }
+                    },
+                ) { change, dragAmount ->
+                    if (dragAmount > 0f || dismissDrag > 0f) {
+                        change.consume()
+                        val raw = (dismissDrag + dragAmount).coerceAtLeast(0f)
+                        // Au-delà du seuil, le geste résiste pour éviter un rejet trop brusque.
+                        val resisted = if (raw > dismissThreshold) {
+                            dismissThreshold + (raw - dismissThreshold) * 0.35f
+                        } else {
+                            raw
+                        }
+                        dismissDrag = resisted
+                        dismissSettling = false
+                        val armedNow = resisted >= dismissThreshold
+                        if (armedNow && !dismissArmed) haptics.confirm()
+                        dismissArmed = armedNow
+                    }
+                }
+            },
     ) {
         val landscape = maxWidth > maxHeight
         val discSize = if (landscape) {
@@ -164,11 +226,24 @@ fun NowPlayingScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .graphicsLayer {
+                    translationY = shownDismiss
+                    alpha = 1f - (shownDismiss / dismissRange * 0.35f).coerceIn(0f, 0.35f)
+                }
                 .windowInsetsPadding(WindowInsets.systemBars)
                 .padding(horizontal = if (landscape) 40.dp else 36.dp)
-                .padding(top = 12.dp, bottom = 24.dp),
+                .padding(top = 10.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            // Poignée de feuille : indique qu'un glissement vers le bas referme le lecteur.
+            Box(
+                modifier = Modifier
+                    .padding(bottom = 10.dp)
+                    .size(width = 38.dp, height = 4.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.28f))
+                    .semantics { contentDescription = swipeDownLabel },
+            )
             PlayerHeader(
                 title = title,
                 status = playbackStateLabel(state.state),

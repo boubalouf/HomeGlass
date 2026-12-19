@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Version monochrome (icônes thématiques Android 13+) : galet, maison et lentille. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:pathData="M40,22 H68 C80,22 86,28 86,40 V68 C86,80 80,86 68,86 H40 C28,86 22,80 22,68 V40 C22,28 28,22 40,22 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,26.43 L81,49.57 C82.08,50.54 81.43,52.16 79.92,52.16 L76.14,52.16 L76.14,72.9 C76.14,75.28 74.2,77.22 71.82,77.22 L36.18,77.22 C33.8,77.22 31.86,75.28 31.86,72.9 L31.86,52.16 L28.08,52.16 C26.57,52.16 25.92,50.54 27,49.57 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:pathData="M54,61.5 m-7.2,0 a7.2,7.2 0 1,0 14.4,0 a7.2,7.2 0 1,0 -14.4,0" />
+</vector>
