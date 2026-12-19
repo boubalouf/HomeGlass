@@ -1,6 +1,8 @@
 package com.homeglass.app.ui.web
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -45,6 +47,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.homeglass.app.R
 import com.homeglass.app.ui.components.consumeTouches
 import com.homeglass.app.ui.theme.GlassTheme
+import org.mozilla.gecko.util.ThreadUtils
 import org.mozilla.geckoview.GeckoPreferenceController
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
@@ -72,12 +75,22 @@ private object GeckoEngine {
 
     fun runtime(context: Context): GeckoRuntime =
         runtime ?: synchronized(this) {
-            runtime ?: GeckoRuntime
-                .create(
-                    context.applicationContext,
-                    GeckoRuntimeSettings.Builder().aboutConfigEnabled(true).build(),
-                )
-                .also { runtime = it }
+            runtime ?: run {
+                // GeckoRuntime s'enregistre auprès du cycle de vie du processus et reçoit
+                // onResume immédiatement si l'appli est déjà au premier plan. Or onResume
+                // poste sur ThreadUtils.sGeckoHandler, que GeckoThread ne crée qu'une
+                // fois lancé : sans handler, GeckoView lève une NullPointerException.
+                // On fournit un handler provisoire ; GeckoThread le remplace au démarrage.
+                if (ThreadUtils.sGeckoHandler == null) {
+                    ThreadUtils.sGeckoHandler = Handler(Looper.getMainLooper())
+                }
+                GeckoRuntime
+                    .create(
+                        context.applicationContext,
+                        GeckoRuntimeSettings.Builder().aboutConfigEnabled(true).build(),
+                    )
+                    .also { runtime = it }
+            }
         }
 }
 

@@ -16,8 +16,8 @@ android {
         applicationId = "com.homeglass.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
         resourceConfigurations += listOf("fr", "en")
 
         // OAuth Home Assistant : renseigner ces deux propriétés dans gradle.properties
@@ -54,8 +54,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // R8 désactivé : la release minifiée provoquait un crash natif de GeckoView
+            // au démarrage du moteur Spotify (libxul.so). Sans minification, le crash
+            // de cycle de vie a été corrigé et Spotify fonctionne.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
